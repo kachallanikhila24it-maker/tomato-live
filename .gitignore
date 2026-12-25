@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.*
+!.env.example
+inspect-rider.js
+offline-test-rider.js
