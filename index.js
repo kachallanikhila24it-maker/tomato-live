@@ -6,7 +6,16 @@ console.log("JWT secret loaded:", Boolean(process.env.JWT_SECRET));
 const express = require("express");
 const cors = require("cors");
 
+
+
 const app = express();
+
+app.get("/", (req, res) => {
+  res.json({
+    project: "Tomato Live",
+    status: "Backend is running"
+  });
+});
 
 app.use(cors());
 app.use(express.json());
