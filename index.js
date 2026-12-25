@@ -5,10 +5,21 @@ console.log("JWT secret loaded:", Boolean(process.env.JWT_SECRET));
 
 const express = require("express");
 const cors = require("cors");
-
-
+const mongoose = require("mongoose");
+const swaggerUi = require("swagger-ui-express");
 
 const app = express();
+
+app.use(cors());
+
+// Webhook needs the original request body.
+app.use(
+  "/api/payments",
+  express.raw({ type: "application/json" }),
+  require("./routes/payments")
+);
+
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.json({
@@ -17,18 +28,12 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use(cors());
-app.use(express.json());
-
 app.use("/api/auth", require("./routes/auth"));
-
 app.use("/api/orders", require("./routes/orders"));
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "Tomato Live" });
 });
-
-const swaggerUi = require("swagger-ui-express");
 
 const apiDocs = {
   openapi: "3.0.3",
@@ -37,15 +42,15 @@ const apiDocs = {
     "/api/health": {
       get: {
         summary: "Check server health",
-        responses: { "200": { description: "Server is running" } }
+        responses: {
+          "200": { description: "Server is running" }
+        }
       }
     }
   }
 };
 
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(apiDocs));
-
-const mongoose = require("mongoose");
 
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log("MongoDB connected"))

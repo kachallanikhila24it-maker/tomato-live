@@ -7,6 +7,11 @@ const orderSchema = new mongoose.Schema(
       ref: "User",
       required: true
     },
+    restaurant: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null
+    },
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -26,13 +31,25 @@ const orderSchema = new mongoose.Schema(
         message: "At least one item is required"
       }
     },
+    total: {
+      type: Number,
+      min: 0,
+      default: 0
+    },
     idempotencyKey: {
       type: String,
       trim: true,
       maxlength: 128
     },
-    requestHash: {
-      type: String
+    requestHash: { type: String },
+    paymentStatus: {
+      type: String,
+      enum: ["pending", "succeeded"],
+      default: "pending"
+    },
+    paymentEventId: {
+      type: String,
+      default: null
     },
     riderLocation: {
       latitude: { type: Number, min: -90, max: 90 },
@@ -44,13 +61,12 @@ const orderSchema = new mongoose.Schema(
       min: 0,
       default: null
     },
-
-        offeredTo: {
+    offeredTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       default: null
     },
-        offerExpiresAt: {
+    offerExpiresAt: {
       type: Date,
       default: null
     },
@@ -61,10 +77,17 @@ const orderSchema = new mongoose.Schema(
       }],
       default: []
     },
-
     status: {
       type: String,
-      enum: ["placed", "assigned", "picked_up", "delivered", "cancelled"],
+      enum: [
+        "placed",
+        "accepted",
+        "ready",
+        "assigned",
+        "picked_up",
+        "delivered",
+        "cancelled"
+      ],
       default: "placed"
     }
   },
